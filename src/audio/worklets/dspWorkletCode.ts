@@ -38,7 +38,7 @@ class FocusynNoiseProcessor extends AudioWorkletProcessor {
 
       if (this.noiseType === 'white') {
         for (let i = 0; i < len; i++) {
-          out[i] = (Math.random() * 2 - 1) * 0.55;
+          out[i] = (Math.random() * 2 - 1) * 0.48;
         }
       } else if (this.noiseType === 'pink') {
         for (let i = 0; i < len; i++) {
@@ -51,13 +51,13 @@ class FocusynNoiseProcessor extends AudioWorkletProcessor {
           st.b5 = -0.7616 * st.b5 - w * 0.0168980;
           const pink = st.b0 + st.b1 + st.b2 + st.b3 + st.b4 + st.b5 + st.b6 + w * 0.5362;
           st.b6 = w * 0.115926;
-          out[i] = Math.max(-0.95, Math.min(0.95, pink * 0.19));
+          out[i] = Math.max(-0.95, Math.min(0.95, pink * 0.16));
         }
       } else if (this.noiseType === 'brown') {
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
           st.lastOut = (st.lastOut + 0.022 * w) / 1.022;
-          out[i] = Math.max(-0.95, Math.min(0.95, st.lastOut * 4.6));
+          out[i] = Math.max(-0.95, Math.min(0.95, st.lastOut * 4.0));
         }
       } else if (this.noiseType === 'velvet') {
         // Velvet noise: sparse unit impulses (~1200/sec) smoothed slightly for low ear fatigue
@@ -67,10 +67,10 @@ class FocusynNoiseProcessor extends AudioWorkletProcessor {
           let sample = 0;
           if (st.velvetCounter >= grid) {
             st.velvetCounter = Math.floor(Math.random() * 14);
-            sample = Math.random() < 0.5 ? 0.85 : -0.85;
+            sample = Math.random() < 0.5 ? 0.78 : -0.78;
           }
           st.lastOut = st.lastOut * 0.45 + sample * 0.55;
-          out[i] = Math.max(-0.95, Math.min(0.95, st.lastOut * 1.45));
+          out[i] = Math.max(-0.95, Math.min(0.95, st.lastOut * 1.25));
         }
       } else if (this.noiseType === 'blue') {
         // +3dB/oct approx: differentiate pink noise slightly
@@ -82,12 +82,12 @@ class FocusynNoiseProcessor extends AudioWorkletProcessor {
           const p = (st.b0 + st.b1 + st.b2 + w * 0.5362) * 0.12;
           const diff = p - st.lastPink;
           st.lastPink = p;
-          out[i] = Math.max(-0.95, Math.min(0.95, diff * 2.2 + w * 0.22));
+          out[i] = Math.max(-0.95, Math.min(0.95, diff * 1.9 + w * 0.18));
         }
       } else if (this.noiseType === 'violet') {
         for (let i = 0; i < len; i++) {
           const w = Math.random() * 2 - 1;
-          const v = (w - st.lastWhite) * 0.48;
+          const v = (w - st.lastWhite) * 0.42;
           st.lastWhite = w;
           out[i] = Math.max(-0.95, Math.min(0.95, v));
         }
@@ -98,8 +98,8 @@ class FocusynNoiseProcessor extends AudioWorkletProcessor {
           st.b0 = 0.99765 * st.b0 + w * 0.0990460;
           st.b1 = 0.96300 * st.b1 + w * 0.2965164;
           st.b2 = 0.57000 * st.b2 + w * 1.0526913;
-          const warm = (st.b0 + st.b1 + st.b2 + w * 0.1848) * 0.17;
-          const air = (w - st.lastWhite) * 0.19;
+          const warm = (st.b0 + st.b1 + st.b2 + w * 0.1848) * 0.15;
+          const air = (w - st.lastWhite) * 0.16;
           st.lastWhite = w;
           out[i] = Math.max(-0.95, Math.min(0.95, warm + air));
         }
@@ -193,7 +193,7 @@ export function createColoredNoiseBuffer(
     for (let i = 0; i < len; i++) {
       const w = Math.random() * 2 - 1;
       if (type === 'white') {
-        data[i] = w * 0.55;
+        data[i] = w * 0.48;
       } else if (type === 'pink') {
         b0 = 0.99886 * b0 + w * 0.0555179;
         b1 = 0.99332 * b1 + w * 0.0750759;
@@ -201,20 +201,20 @@ export function createColoredNoiseBuffer(
         b3 = 0.86650 * b3 + w * 0.3104856;
         b4 = 0.55000 * b4 + w * 0.5329522;
         b5 = -0.7616 * b5 - w * 0.0168980;
-        data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.19));
+        data[i] = Math.max(-0.95, Math.min(0.95, (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.16));
         b6 = w * 0.115926;
       } else if (type === 'brown') {
         lastOut = (lastOut + 0.022 * w) / 1.022;
-        data[i] = Math.max(-0.95, Math.min(0.95, lastOut * 4.6));
+        data[i] = Math.max(-0.95, Math.min(0.95, lastOut * 4.0));
       } else if (type === 'velvet') {
         vc++;
         let s = 0;
         if (vc >= 36) {
           vc = Math.floor(Math.random() * 14);
-          s = Math.random() < 0.5 ? 0.85 : -0.85;
+          s = Math.random() < 0.5 ? 0.78 : -0.78;
         }
         lastOut = lastOut * 0.45 + s * 0.55;
-        data[i] = Math.max(-0.95, Math.min(0.95, lastOut * 1.45));
+        data[i] = Math.max(-0.95, Math.min(0.95, lastOut * 1.25));
       } else if (type === 'blue') {
         b0 = 0.99886 * b0 + w * 0.0555179;
         b1 = 0.99332 * b1 + w * 0.0750759;
@@ -222,16 +222,16 @@ export function createColoredNoiseBuffer(
         const p = (b0 + b1 + b2 + w * 0.5362) * 0.12;
         const diff = p - lastPink;
         lastPink = p;
-        data[i] = Math.max(-0.95, Math.min(0.95, diff * 2.2 + w * 0.22));
+        data[i] = Math.max(-0.95, Math.min(0.95, diff * 1.9 + w * 0.18));
       } else if (type === 'violet') {
-        data[i] = Math.max(-0.95, Math.min(0.95, (w - lastWhite) * 0.48));
+        data[i] = Math.max(-0.95, Math.min(0.95, (w - lastWhite) * 0.42));
         lastWhite = w;
       } else {
         b0 = 0.99765 * b0 + w * 0.099046;
         b1 = 0.96300 * b1 + w * 0.2965164;
         b2 = 0.57000 * b2 + w * 1.0526913;
-        const warm = (b0 + b1 + b2 + w * 0.1848) * 0.17;
-        const air = (w - lastWhite) * 0.19;
+        const warm = (b0 + b1 + b2 + w * 0.1848) * 0.15;
+        const air = (w - lastWhite) * 0.16;
         lastWhite = w;
         data[i] = Math.max(-0.95, Math.min(0.95, warm + air));
       }

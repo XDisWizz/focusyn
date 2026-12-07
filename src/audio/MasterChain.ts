@@ -68,9 +68,10 @@ export class MasterChain {
     });
 
     this.notchFilter = ctx.createBiquadFilter();
-    this.notchFilter.type = 'notch';
+    this.notchFilter.type = 'peaking';
     this.notchFilter.frequency.value = 4200;
     this.notchFilter.Q.value = 8;
+    this.notchFilter.gain.value = 0;
 
     this.warmthShaper = ctx.createWaveShaper();
     this.warmthShaper.oversample = '2x';
@@ -107,11 +108,11 @@ export class MasterChain {
     (this as unknown as { widthNodes: GainNode[] }).widthNodes = [lToL, rToR, rToL, lToR];
 
     this.makeupGain = ctx.createGain();
-    this.makeupGain.gain.value = 1.9;
+    this.makeupGain.gain.value = 1.35;
 
     this.limiter = ctx.createDynamicsCompressor();
-    this.limiter.threshold.value = -2;
-    this.limiter.knee.value = 8;
+    this.limiter.threshold.value = -1.5;
+    this.limiter.knee.value = 6;
     this.limiter.ratio.value = 14;
     this.limiter.attack.value = 0.002;
     this.limiter.release.value = 0.12;
@@ -160,12 +161,14 @@ export class MasterChain {
       f.gain.setTargetAtTime(totalDb, now, 0.08);
     });
 
-    // Tinnitus Notch
+    // Tinnitus Notch (use 0 dB peaking passthrough when disabled; low-Q notch would attenuate whole spectrum)
     if (state.calibration.notchEnabled) {
+      if (this.notchFilter.type !== 'notch') this.notchFilter.type = 'notch';
       this.notchFilter.frequency.setTargetAtTime(state.calibration.notchHz, now, 0.05);
       this.notchFilter.Q.setTargetAtTime(state.calibration.notchQ, now, 0.05);
     } else {
-      this.notchFilter.Q.setTargetAtTime(0.0001, now, 0.05);
+      if (this.notchFilter.type !== 'peaking') this.notchFilter.type = 'peaking';
+      this.notchFilter.gain.setTargetAtTime(0, now, 0.02);
     }
 
     // Warmth saturation
@@ -187,8 +190,8 @@ export class MasterChain {
     // Safe limiter toggle (keeps a gentle anti-clipping ceiling when off)
     this.limiter.ratio.setTargetAtTime(state.master.safeLimiter ? 14 : 3.0, now, 0.05);
 
-    // Master output gain with smooth fade and fuller loudness curve
-    const target = isPlaying && !state.master.muted ? Math.pow(state.master.volume, 1.1) * 1.15 : 0;
+    // Master output gain with smooth fade and balanced loudness curve
+    const target = isPlaying && !state.master.muted ? Math.pow(state.master.volume, 1.15) * 1.05 : 0;
     const tau = Math.max(0.06, state.master.fadeSeconds * 0.32);
     this.masterGain.gain.setTargetAtTime(target, now, tau);
   }
@@ -201,7 +204,7 @@ export class MasterChain {
       osc.type = 'sine';
       osc.frequency.value = freq;
       const g = this.ctx.createGain();
-      const peak = idx === 0 ? 0.26 : idx === 1 ? 0.1 : 0.04;
+      const peak = idx === 0 ? 0.22 : idx === 1 ? 0.08 : 0.03;
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(peak, now + 0.025);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6 - idx * 0.5);

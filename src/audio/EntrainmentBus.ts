@@ -128,7 +128,7 @@ export class EntrainmentBus {
     const w = Math.max(0, Math.min(1, cfg.width));
     this.binaural.leftPan.pan.setTargetAtTime(-w, now, 0.05);
     this.binaural.rightPan.pan.setTargetAtTime(w, now, 0.05);
-    this.binaural.gain.gain.setTargetAtTime(cfg.volume * 0.55, now, 0.06);
+    this.binaural.gain.gain.setTargetAtTime(cfg.volume * 0.36, now, 0.06);
   }
 
   private getTimbreRatios(timbre: BinauralTimbre): number[] {
@@ -274,7 +274,7 @@ export class EntrainmentBus {
     this.isochronic.gateGain.gain.setTargetAtTime(center * 0.55, now, 0.04);
     this.isochronic.lfoDepth.gain.setTargetAtTime(center * 0.52, now, 0.04);
     this.isochronic.osc.frequency.setTargetAtTime(cfg.carrierHz, now, 0.04);
-    this.isochronic.outGain.gain.setTargetAtTime(cfg.volume * 0.62, now, 0.06);
+    this.isochronic.outGain.gain.setTargetAtTime(cfg.volume * 0.42, now, 0.06);
   }
 
   private disposeIsochronic(nodes: IsochronicNodes) {
@@ -333,7 +333,7 @@ export class EntrainmentBus {
     const beat = this.clampHz(cfg.beatHz + hzBias);
     this.monaural.oscA.frequency.setTargetAtTime(Math.max(40, cfg.carrierHz - beat / 2), now, 0.04);
     this.monaural.oscB.frequency.setTargetAtTime(Math.max(40, cfg.carrierHz + beat / 2), now, 0.04);
-    this.monaural.outGain.gain.setTargetAtTime(cfg.volume * 0.38, now, 0.06);
+    this.monaural.outGain.gain.setTargetAtTime(cfg.volume * 0.28, now, 0.06);
   }
 
   private updatePhaseLockAM(cfg: FocusynState['entrainment']['phaseLockAM'], hzBias: number) {
