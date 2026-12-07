@@ -19,6 +19,7 @@ import { SessionTab, StudyStats } from './components/SessionTab';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { StudioDeck } from './components/StudioDeck';
 import { ZenOverlay } from './components/ZenOverlay';
+import { WaveField } from './visual/WaveField';
 import { FOCUSYN_PRESETS, SESSION_PROTOCOLS } from './data/presets';
 import { Locale, T } from './i18n/translations';
 import {
@@ -358,6 +359,7 @@ export function App() {
 
   return (
     <div className="app-shell">
+      <WaveField isPlaying={isPlaying} beatHz={effectiveBeatHz} />
       <Header
         isPlaying={isPlaying}
         locale={locale}
@@ -417,7 +419,7 @@ export function App() {
         ))}
       </nav>
 
-      <main>
+      <main className="studio-main" key={activeTab}>
         {activeTab === 'mix' && (
           <MixTab
             state={state}

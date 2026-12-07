@@ -3,6 +3,7 @@ import { Brain, Headphones, Radio, Speaker, Zap } from 'lucide-react';
 import { BRAINWAVE_BANDS } from '../data/presets';
 import { Locale, T } from '../i18n/translations';
 import { AmShape, AmTarget, BilateralTarget, BinauralTimbre, FocusynState } from '../types/audio';
+import { NeuralCore } from '../visual/NeuralCore';
 import { Fader } from './Fader';
 
 interface NeuralTabProps {
@@ -47,6 +48,21 @@ export const NeuralTab: React.FC<NeuralTabProps> = ({ state, locale, onUpdateEnt
         >
           {t.neural.syncToAll} <span className="mono-val">{activeHz.toFixed(1)} Hz</span>
         </button>
+      </div>
+
+      {/* 3D neural core — densifies with the active frequency */}
+      <div className="neural-core-card">
+        <NeuralCore hz={activeHz} className="neural-core-canvas" />
+        <div className="neural-core-readout">
+          <div className="hud-label">{t.neural.bandTitle}</div>
+          <div className="hud-value mono-val">
+            {activeHz.toFixed(1)}
+            <small>Hz</small>
+          </div>
+        </div>
+        <span className="tag-badge cyan">
+          {ent.binaural.enabled ? 'Binaural' : ent.isochronic.enabled ? 'Isochronic' : ent.phaseLockAM.enabled ? 'AM' : 'Monaural'}
+        </span>
       </div>
 
       {/* Brainwave Band Selector */}

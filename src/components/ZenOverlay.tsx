@@ -1,6 +1,7 @@
 import React from 'react';
 import { Minimize2, Pause, Play } from 'lucide-react';
 import { Locale, T } from '../i18n/translations';
+import { BreathOrb } from '../visual/BreathOrb';
 import { Fader } from './Fader';
 
 interface ZenOverlayProps {
@@ -38,12 +39,8 @@ export const ZenOverlay: React.FC<ZenOverlayProps> = ({
   const t = T[locale];
   return (
     <div className="zen-overlay" role="dialog" aria-modal="true" aria-label={t.zenMode}>
-      <button
-        type="button"
-        className="btn btn-sm"
-        onClick={onClose}
-        style={{ position: 'absolute', top: 20, right: 20 }}
-      >
+      <BreathOrb active={isPlaying} className="zen-orb-canvas" />
+      <button type="button" className="btn btn-sm zen-close" onClick={onClose}>
         <Minimize2 size={14} />
         <span>{t.exitZen}</span>
       </button>
@@ -54,18 +51,24 @@ export const ZenOverlay: React.FC<ZenOverlayProps> = ({
         </div>
       )}
 
-      <div className={`zen-ring ${isPlaying ? 'active' : ''}`}>
+      <div className="zen-ring">
         <span className="tag-badge cyan">{effectiveHz.toFixed(1)} Hz</span>
-        <div className="mono-val" style={{ fontSize: '3.1rem', fontWeight: 600, letterSpacing: '-0.04em' }}>
-          {formatClock(remainingSec)}
-        </div>
+        <div className="zen-clock">{formatClock(remainingSec)}</div>
         <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{segmentLabel}</span>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: 280 }}>
-        <button type="button" className={`play-btn ${isPlaying ? 'playing' : ''}`} style={{ justifyContent: 'center' }} onClick={onTogglePlay}>
-          {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-          <span>{isPlaying ? t.pause : t.play}</span>
+        <button
+          type="button"
+          className={`orb-play ${isPlaying ? 'playing' : ''}`}
+          style={{ alignSelf: 'center', width: 84, height: 84 }}
+          onClick={onTogglePlay}
+          aria-label={isPlaying ? t.pause : t.play}
+        >
+          <span className="orb-play-ring" />
+          <span className="orb-play-core">
+            {isPlaying ? <Pause size={26} /> : <Play size={26} style={{ marginLeft: 3 }} />}
+          </span>
         </button>
 
         <Fader

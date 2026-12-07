@@ -32,15 +32,15 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="studio-header">
       <div className="brand-group">
-        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="var(--bg-inset)" stroke="var(--border)" strokeWidth="2" />
-          <circle cx="32" cy="32" r="20" stroke="var(--accent-cyan)" strokeWidth="2" strokeOpacity="0.55" strokeDasharray="4 3" />
-          <path
-            d="M14 32 C18 32, 20 18, 24 18 C28 18, 28 46, 32 46 C36 46, 36 22, 40 22 C44 22, 46 32, 50 32"
-            stroke="var(--accent-amber)"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
+        <svg width="38" height="38" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="brandWave" x1="0" y1="0" x2="34" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="var(--wave-a)" />
+              <stop offset="1" stopColor="var(--wave-b)" />
+            </linearGradient>
+          </defs>
+          <circle cx="17" cy="17" r="15" stroke="var(--wave-a)" strokeWidth="1.4" strokeOpacity="0.8" />
+          <path d="M5 17 C9 8, 13 8, 17 17 S25 26, 29 17" stroke="url(#brandWave)" strokeWidth="2.4" strokeLinecap="round" />
         </svg>
         <div>
           <div className="brand-title-row">
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
           <span>{theme === 'obsidian' ? t.themeLight : t.themeDark}</span>
         </button>
 
-        <button type="button" className="btn btn-sm btn-cyan" onClick={onOpenZen}>
+        <button type="button" className="btn btn-sm btn-primary" onClick={onOpenZen}>
           <Maximize2 size={14} />
           <span>{t.zenMode}</span>
         </button>

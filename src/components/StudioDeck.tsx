@@ -1,17 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  Activity,
-  Pause,
-  Play,
-  Share2,
-  Sparkles,
-  Timer,
-  Volume2,
-  VolumeX,
-  Waves,
-} from 'lucide-react';
-import { focusynEngine } from '../audio/FocusynEngine';
-import { QUICK_FLOW_PRESETS } from '../data/presets';
+import React from 'react';
+import { Pause, Play, Share2, Sparkles, Timer, Volume2, VolumeX } from 'lucide-react';
+import { BRAINWAVE_BANDS, FOCUSYN_PRESETS, QUICK_FLOW_PRESETS } from '../data/presets';
 import { Locale, T } from '../i18n/translations';
 import { FocusynState } from '../types/audio';
 
@@ -40,6 +29,23 @@ function formatClock(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
 }
 
+function parseRange(range: string): [number, number] {
+  const nums = range.match(/[\d.]+/g)?.map(Number) ?? [];
+  return [nums[0] ?? 0, nums[1] ?? nums[0] ?? 0];
+}
+
+/** Picks the band containing hz, else the nearest one by its default frequency. */
+function bandFor(hz: number) {
+  const inside = BRAINWAVE_BANDS.find((b) => {
+    const [lo, hi] = parseRange(b.range);
+    return hz >= lo && hz <= hi;
+  });
+  if (inside) return inside;
+  return BRAINWAVE_BANDS.reduce((best, b) =>
+    Math.abs(b.defaultHz - hz) < Math.abs(best.defaultHz - hz) ? b : best,
+  );
+}
+
 export const StudioDeck: React.FC<StudioDeckProps> = ({
   state,
   isPlaying,
@@ -58,216 +64,149 @@ export const StudioDeck: React.FC<StudioDeckProps> = ({
   onShareUrl,
 }) => {
   const t = T[locale];
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    let rafId = 0;
-    let phase = 0;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const draw = () => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(300, Math.floor(rect.width));
-      const h = Math.max(120, Math.floor(rect.height));
-
-      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-      }
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, w, h);
-
-      const style = getComputedStyle(document.documentElement);
-      const amber = style.getPropertyValue('--accent-amber').trim() || '#E09F4C';
-      const cyan = style.getPropertyValue('--accent-cyan').trim() || '#4CB8AC';
-      const border = style.getPropertyValue('--border').trim() || '#262F3F';
-
-      // Horizontal reference grid lines
-      ctx.strokeStyle = border;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, h * 0.5);
-      ctx.lineTo(w, h * 0.5);
-      ctx.stroke();
-
-      const { spectrum, wave, rms } = focusynEngine.getAnalyserData();
-
-      // 1. Spectrum Bars
-      const barCount = 56;
-      const barW = w / barCount;
-      for (let i = 0; i < barCount; i++) {
-        const idx = Math.floor(Math.pow(i / barCount, 1.45) * (spectrum.length * 0.55));
-        const mag = isPlaying ? (spectrum[idx] || 0) / 255 : 0.08 + 0.05 * Math.sin(i * 0.25 + phase * 0.4);
-        const barH = Math.max(3, mag * h * 0.72);
-        ctx.fillStyle = i % 3 === 0 ? `${cyan}44` : `${amber}3D`;
-        ctx.fillRect(i * barW + 2, h - barH, Math.max(2, barW - 4), barH);
-      }
-
-      // 2. Neural Phase-Lock Harmonic Wave (pulses gently with effectiveBeatHz)
-      const pulseSpeed = isPlaying ? Math.min(0.28, 0.04 + effectiveBeatHz * 0.008) : 0.018;
-      if (!prefersReduced) phase += pulseSpeed;
-
-      ctx.beginPath();
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = cyan;
-      const amDepth = state.entrainment.phaseLockAM.enabled ? state.entrainment.phaseLockAM.depth : 0.2;
-      const ampBase = isPlaying ? 14 + rms * 46 : 10;
-
-      for (let x = 0; x <= w; x += 3) {
-        const nx = x / w;
-        const env = Math.sin(nx * Math.PI);
-        const yVal =
-          Math.sin(nx * 14 + phase) * ampBase * (0.65 + amDepth * 0.45) +
-          Math.sin(nx * 29 - phase * 1.4) * (ampBase * 0.35);
-        const y = h * 0.48 + yVal * env;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      // 3. Real-time audio waveform overlay when live
-      if (isPlaying && wave.length > 0) {
-        ctx.beginPath();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = amber;
-        const step = Math.max(1, Math.floor(wave.length / w));
-        for (let x = 0; x < w; x += 2) {
-          const sample = wave[(x * step) % wave.length] || 0;
-          const y = h * 0.5 + sample * h * 0.45;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      ctx.restore();
-      rafId = requestAnimationFrame(draw);
-    };
-
-    rafId = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(rafId);
-  }, [isPlaying, effectiveBeatHz, state.entrainment.phaseLockAM.enabled, state.entrainment.phaseLockAM.depth]);
-
-  const amPercent = state.entrainment.phaseLockAM.enabled
-    ? Math.round(state.entrainment.phaseLockAM.depth * 100)
-    : 0;
+  const hzText = effectiveBeatHz.toFixed(1);
+  const hzLabel = locale === 'cs' ? hzText.replace('.', ',') : hzText;
+  const band = bandFor(effectiveBeatHz);
+  const preset = FOCUSYN_PRESETS.find((p) => p.id === activePresetId);
+  const am = state.entrainment.phaseLockAM;
+  const amPercent = am.enabled ? Math.round(am.depth * 100) : 0;
+  const meterPct = Math.min(100, (effectiveBeatHz / 44) * 100);
 
   return (
     <section className="studio-deck" aria-label="Studio Deck">
-      {/* Live Resonator Canvas */}
-      <div className="resonator-wrap">
-        <canvas ref={canvasRef} className="resonator-canvas" />
-        <div className="resonator-hud">
-          <div className="hud-badge">
-            <Waves size={14} style={{ color: 'var(--accent-cyan)' }} />
-            <span className="mono-val">
-              {effectiveBeatHz.toFixed(1)} Hz
+      <div className="hero-main">
+        <div className="hero-copy">
+          <span className="hero-eyebrow">
+            <span className={`live-dot ${isPlaying ? 'on' : ''}`} />
+            {isPlaying ? t.hero.live : t.hero.idle}
+          </span>
+          <h2 className="hero-title">
+            {t.hero.line1}
+            <span>
+              {t.hero.line2} <em>{hzLabel}</em> Hz.
             </span>
-            <span style={{ opacity: 0.5 }}>|</span>
-            <span className="mono-val">AM {amPercent}%</span>
-          </div>
-
-          <div className="hud-badge">
-            <Activity size={14} style={{ color: 'var(--accent-amber)' }} />
-            <span>{currentSegmentLabel}</span>
+          </h2>
+          <p className="hero-lede">{t.hero.lede}</p>
+          <div className="hero-transport">
+            <button
+              type="button"
+              className={`orb-play ${isPlaying ? 'playing' : ''}`}
+              onClick={onTogglePlay}
+              aria-label={isPlaying ? t.pause : t.play}
+            >
+              <span className="orb-play-ring" />
+              <span className="orb-play-core">
+                {isPlaying ? <Pause size={30} /> : <Play size={30} style={{ marginLeft: 4 }} />}
+              </span>
+            </button>
+            <div className="now-playing">
+              <strong>{preset ? preset.name[locale] : t.hero.customMix}</strong>
+              <span>
+                {isPlaying ? `● ${t.live}` : `○ ${t.standby}`} · {currentSegmentLabel}
+              </span>
+            </div>
           </div>
         </div>
+
+        <aside className="hero-hud" aria-label={t.hero.beat}>
+          <div className="hud-card">
+            <div className="hud-label">{t.hero.beat}</div>
+            <div className="hud-value mono-val">
+              {hzLabel}
+              <small>Hz</small>
+            </div>
+            <div className="hud-meter">
+              <span style={{ width: `${meterPct}%` }} />
+            </div>
+          </div>
+          <div className="hud-card">
+            <div className="hud-label">
+              {t.hero.band} · {band.range}
+            </div>
+            <div className="hud-title">{band.name[locale]}</div>
+            <div className="hud-text">{band.benefit[locale]}</div>
+          </div>
+          <div className="hud-card hud-row">
+            <span>{t.hero.amDepth}</span>
+            <strong>{am.enabled ? `${amPercent} %` : t.hero.off}</strong>
+          </div>
+        </aside>
       </div>
 
-      {/* Master Transport */}
-      <div className="transport-bar">
-        <button
-          type="button"
-          className={`play-btn ${isPlaying ? 'playing' : ''}`}
-          onClick={onTogglePlay}
-        >
-          {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-          <span>{isPlaying ? t.pause : t.play}</span>
-        </button>
+      <div className="hero-bottom">
+        <div className="transport-bar">
+          <div className="master-vol-box">
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={onToggleMute}
+              aria-label={state.master.muted ? t.unmute : t.mute}
+            >
+              {state.master.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            </button>
+            <input
+              type="range"
+              className="fader-input"
+              min={0}
+              max={1}
+              step={0.01}
+              value={state.master.volume}
+              aria-label={t.masterVol}
+              onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
+              style={{
+                background: `linear-gradient(to right, var(--wave-a) 0%, var(--wave-b) ${
+                  state.master.volume * 100
+                }%, var(--bg-inset) ${state.master.volume * 100}%, var(--bg-inset) 100%)`,
+              }}
+            />
+            <span className="mono-val" style={{ minWidth: 38, textAlign: 'right', fontSize: '0.78rem' }}>
+              {Math.round(state.master.volume * 100)}%
+            </span>
+          </div>
 
-        <div className="master-vol-box">
           <button
             type="button"
-            className="btn btn-sm"
-            onClick={onToggleMute}
-            aria-label={state.master.muted ? t.unmute : t.mute}
+            className={`btn ${state.master.driftEnabled ? 'btn-active-amber' : ''}`}
+            onClick={onToggleDrift}
           >
-            {state.master.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            <Sparkles size={15} />
+            <span>{t.drift}</span>
           </button>
-          <input
-            type="range"
-            className="fader-input"
-            min={0}
-            max={1}
-            step={0.01}
-            value={state.master.volume}
-            aria-label={t.masterVol}
-            onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-            style={{
-              background: `linear-gradient(to right, var(--accent-amber) 0%, var(--accent-amber) ${
-                state.master.volume * 100
-              }%, var(--bg-inset) ${state.master.volume * 100}%, var(--bg-inset) 100%)`,
-            }}
-          />
-          <span className="mono-val" style={{ minWidth: 38, textAlign: 'right', fontSize: '0.78rem' }}>
-            {Math.round(state.master.volume * 100)}%
-          </span>
-        </div>
 
-        <button
-          type="button"
-          className={`btn ${state.master.driftEnabled ? 'btn-active-amber' : ''}`}
-          onClick={onToggleDrift}
-        >
-          <Sparkles size={15} />
-          <span>{t.drift}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`timer-pill ${timerRunning ? 'running' : ''}`}
-          onClick={onToggleTimer}
-          title={currentSegmentLabel}
-        >
-          <Timer size={15} style={{ color: timerRunning ? 'var(--accent-cyan)' : 'var(--text-muted)' }} />
-          <span className="mono-val" style={{ fontWeight: 600 }}>
-            {formatClock(remainingSec)}
-          </span>
-        </button>
-
-        <button type="button" className="btn" onClick={onShareUrl}>
-          <Share2 size={15} />
-          <span>{t.shareUrl}</span>
-        </button>
-      </div>
-
-      {/* One-Tap Flow Launch */}
-      <div className="quick-flow-row">
-        <span className="quick-flow-label">{t.instantFlow}</span>
-        {QUICK_FLOW_PRESETS.map((preset) => (
           <button
-            key={preset.id}
             type="button"
-            className={`quick-chip ${activePresetId === preset.id ? 'active' : ''}`}
-            onClick={() => onSelectQuickPreset(preset.id)}
+            className={`timer-pill ${timerRunning ? 'running' : ''}`}
+            onClick={onToggleTimer}
+            title={currentSegmentLabel}
           >
-            <span>{preset.name[locale]}</span>
-            <span className="mono-val" style={{ fontSize: '0.7rem', opacity: 0.78 }}>
-              {preset.targetHz}Hz
+            <Timer size={15} style={{ color: timerRunning ? 'var(--accent-cyan)' : 'var(--text-muted)' }} />
+            <span className="mono-val" style={{ fontWeight: 600 }}>
+              {formatClock(remainingSec)}
             </span>
           </button>
-        ))}
+
+          <button type="button" className="btn" onClick={onShareUrl}>
+            <Share2 size={15} />
+            <span>{t.shareUrl}</span>
+          </button>
+        </div>
+
+        <div className="quick-flow-row">
+          <span className="quick-flow-label">{t.instantFlow}</span>
+          {QUICK_FLOW_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`quick-chip ${activePresetId === p.id ? 'active' : ''}`}
+              onClick={() => onSelectQuickPreset(p.id)}
+            >
+              <span>{p.name[locale]}</span>
+              <span className="mono-val" style={{ fontSize: '0.72rem', opacity: 0.7 }}>
+                {p.targetHz} Hz
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
