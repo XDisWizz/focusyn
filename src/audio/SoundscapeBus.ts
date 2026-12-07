@@ -56,7 +56,7 @@ export class SoundscapeBus {
       }
 
       const driftMul = cfg.drift ? 1 + (driftOffsets[id] ?? 0) : 1;
-      const targetVol = Math.max(0, Math.min(1, cfg.volume * driftMul)) * 0.85;
+      const targetVol = Math.max(0, Math.min(1, cfg.volume * driftMul)) * 1.65;
       sc.gain.gain.setTargetAtTime(targetVol, now, 0.06);
       sc.panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, cfg.pan)), now, 0.06);
       sc.toneFilter.frequency.setTargetAtTime(toneToFrequency(cfg.tone, brightnessBias), now, 0.07);
@@ -141,7 +141,7 @@ export class SoundscapeBus {
         bp.frequency.value = 1450;
         bp.Q.value = 0.45;
         const bedGain = track(this.ctx.createGain());
-        bedGain.gain.value = 0.85;
+        bedGain.gain.value = 1.15;
         makeLfo(0.08, 0.14, bedGain.gain);
         bed.node.connect(bp);
         bp.connect(bedGain);
@@ -155,7 +155,7 @@ export class SoundscapeBus {
         hp.frequency.value = 3400;
         hp.Q.value = 1.4;
         const dropGain = track(this.ctx.createGain());
-        dropGain.gain.value = 0.24;
+        dropGain.gain.value = 0.42;
         makeLfo(0.13, 380, hp.frequency);
         drops.node.connect(hp);
         hp.connect(dropGain);
@@ -171,7 +171,7 @@ export class SoundscapeBus {
         lp.frequency.value = 1350;
         lp.Q.value = 0.7;
         const g = track(this.ctx.createGain());
-        g.gain.value = 0.85;
+        g.gain.value = 1.15;
         makeLfo(0.06, 0.12, g.gain);
         bed.node.connect(lp);
         lp.connect(g);
@@ -187,7 +187,7 @@ export class SoundscapeBus {
           osc.frequency.setValueAtTime(650 + Math.random() * 1400, now);
           osc.frequency.exponentialRampToValueAtTime(320 + Math.random() * 400, now + 0.04);
           pan.pan.value = Math.random() * 1.4 - 0.7;
-          const amp = 0.015 + Math.random() * 0.025;
+          const amp = 0.05 + Math.random() * 0.06;
           tapGain.gain.setValueAtTime(0.0001, now);
           tapGain.gain.linearRampToValueAtTime(amp, now + 0.004);
           tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
@@ -209,7 +209,7 @@ export class SoundscapeBus {
         airLp.type = 'lowpass';
         airLp.frequency.value = 260;
         const airGain = track(this.ctx.createGain());
-        airGain.gain.value = 0.35;
+        airGain.gain.value = 0.55;
         air.node.connect(airLp);
         airLp.connect(airGain);
         airGain.connect(toneFilter);
@@ -224,7 +224,7 @@ export class SoundscapeBus {
           lp.frequency.exponentialRampToValueAtTime(65, now + 6.5);
 
           const env = this.ctx.createGain();
-          const peak = 0.65 + Math.random() * 0.45;
+          const peak = 1.0 + Math.random() * 0.55;
           env.gain.setValueAtTime(0.0001, now);
           env.gain.linearRampToValueAtTime(peak, now + 0.28);
           env.gain.linearRampToValueAtTime(peak * 0.55, now + 1.4);
@@ -265,15 +265,15 @@ export class SoundscapeBus {
         makeLfo(0.085, 480, f1.frequency);
 
         const g1 = track(this.ctx.createGain());
-        g1.gain.value = 0.45;
-        makeLfo(0.085, 0.36, g1.gain);
+        g1.gain.value = 0.68;
+        makeLfo(0.085, 0.52, g1.gain);
 
         const f2 = track(this.ctx.createBiquadFilter());
         f2.type = 'lowpass';
         f2.frequency.value = 340;
         const g2 = track(this.ctx.createGain());
-        g2.gain.value = 0.55;
-        makeLfo(0.055, 0.25, g2.gain);
+        g2.gain.value = 0.82;
+        makeLfo(0.055, 0.36, g2.gain);
 
         n1.node.connect(f1);
         f1.connect(g1);
@@ -303,12 +303,12 @@ export class SoundscapeBus {
         makeLfo(0.11, 310, bp2.frequency);
 
         const g1 = track(this.ctx.createGain());
-        g1.gain.value = 0.72;
-        makeLfo(0.09, 0.28, g1.gain);
+        g1.gain.value = 1.25;
+        makeLfo(0.09, 0.48, g1.gain);
 
         const g2 = track(this.ctx.createGain());
-        g2.gain.value = 0.45;
-        makeLfo(0.05, 0.2, g2.gain);
+        g2.gain.value = 0.85;
+        makeLfo(0.05, 0.35, g2.gain);
 
         w1.node.connect(bp1);
         bp1.connect(g1);
@@ -327,7 +327,7 @@ export class SoundscapeBus {
         lp.type = 'lowpass';
         lp.frequency.value = 340;
         const roarGain = track(this.ctx.createGain());
-        roarGain.gain.value = 0.75;
+        roarGain.gain.value = 1.05;
         makeLfo(0.35, 0.14, roarGain.gain);
         roar.node.connect(lp);
         lp.connect(roarGain);
@@ -351,7 +351,7 @@ export class SoundscapeBus {
             hp.frequency.value = 1800 + Math.random() * 4200;
             hp.Q.value = 1.6;
             const g = this.ctx.createGain();
-            g.gain.value = 0.12 + Math.random() * 0.25;
+            g.gain.value = 0.28 + Math.random() * 0.34;
             const pan = this.ctx.createStereoPanner();
             pan.pan.value = Math.random() * 1.1 - 0.55;
             src.connect(hp);
@@ -371,10 +371,10 @@ export class SoundscapeBus {
         stopCallbacks.push(chatter.stop);
 
         const formants = [
-          { freq: 380, q: 2.2, lfo: 0.42, gain: 0.35, pan: -0.35 },
-          { freq: 680, q: 2.8, lfo: 0.67, gain: 0.32, pan: 0.32 },
-          { freq: 1180, q: 3.1, lfo: 0.53, gain: 0.24, pan: -0.15 },
-          { freq: 1850, q: 2.6, lfo: 0.81, gain: 0.14, pan: 0.22 },
+          { freq: 380, q: 2.2, lfo: 0.42, gain: 0.72, pan: -0.35 },
+          { freq: 680, q: 2.8, lfo: 0.67, gain: 0.66, pan: 0.32 },
+          { freq: 1180, q: 3.1, lfo: 0.53, gain: 0.52, pan: -0.15 },
+          { freq: 1850, q: 2.6, lfo: 0.81, gain: 0.32, pan: 0.22 },
         ];
         for (const fm of formants) {
           const bp = track(this.ctx.createBiquadFilter());
@@ -402,7 +402,7 @@ export class SoundscapeBus {
           osc.frequency.value = f;
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.018, now + 0.004);
+          g.gain.linearRampToValueAtTime(0.055, now + 0.004);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
           const pan = this.ctx.createStereoPanner();
           pan.pan.value = Math.random() * 1.4 - 0.7;
@@ -423,7 +423,7 @@ export class SoundscapeBus {
         lp.type = 'lowpass';
         lp.frequency.value = 600;
         const airG = track(this.ctx.createGain());
-        airG.gain.value = 0.22;
+        airG.gain.value = 0.35;
         nightAir.node.connect(lp);
         lp.connect(airG);
         airG.connect(toneFilter);
@@ -440,7 +440,7 @@ export class SoundscapeBus {
             osc.frequency.value = baseFreq + (Math.random() * 40 - 20);
             const g = this.ctx.createGain();
             g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(0.032, t0 + 0.008);
+            g.gain.linearRampToValueAtTime(0.095, t0 + 0.008);
             g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.036);
             const pan = this.ctx.createStereoPanner();
             pan.pan.value = panVal;
@@ -462,7 +462,7 @@ export class SoundscapeBus {
         lp.type = 'lowpass';
         lp.frequency.value = 210;
         const rg = track(this.ctx.createGain());
-        rg.gain.value = 0.65;
+        rg.gain.value = 0.9;
         rumble.node.connect(lp);
         lp.connect(rg);
         rg.connect(toneFilter);
@@ -476,7 +476,7 @@ export class SoundscapeBus {
           oscLp.type = 'lowpass';
           oscLp.frequency.value = 220;
           const g = track(this.ctx.createGain());
-          g.gain.value = idx === 0 ? 0.14 : 0.065;
+          g.gain.value = idx === 0 ? 0.28 : 0.14;
           makeLfo(0.05 + idx * 0.02, 0.025, g.gain);
           osc.connect(oscLp);
           oscLp.connect(g);
@@ -500,7 +500,7 @@ export class SoundscapeBus {
         lp.type = 'lowpass';
         lp.frequency.value = 290;
         const cg = track(this.ctx.createGain());
-        cg.gain.value = 0.62;
+        cg.gain.value = 0.88;
         cabin.node.connect(lp);
         lp.connect(cg);
         cg.connect(toneFilter);
@@ -530,11 +530,11 @@ export class SoundscapeBus {
           };
 
           if (step % 2 === 0) {
-            scheduleClack(0, 0.22);
-            scheduleClack(0.14, 0.17);
+            scheduleClack(0, 0.42);
+            scheduleClack(0.14, 0.32);
           } else {
-            scheduleClack(0, 0.19);
-            scheduleClack(0.14, 0.14);
+            scheduleClack(0, 0.36);
+            scheduleClack(0.14, 0.26);
           }
           step++;
         }, 620);
@@ -554,8 +554,8 @@ export class SoundscapeBus {
         lp.Q.value = 1.6;
 
         const breathGain = track(this.ctx.createGain());
-        breathGain.gain.value = 0.26;
-        makeLfo(0.24, 0.16, breathGain.gain);
+        breathGain.gain.value = 0.52;
+        makeLfo(0.24, 0.30, breathGain.gain);
 
         // Soft chest rumble
         const fur = this.spawnNoise('brown');
@@ -564,7 +564,7 @@ export class SoundscapeBus {
         furLp.type = 'lowpass';
         furLp.frequency.value = 180;
         const furGain = track(this.ctx.createGain());
-        furGain.gain.value = 0.18;
+        furGain.gain.value = 0.38;
         makeLfo(0.24, 0.08, furGain.gain);
 
         f1.connect(lp);
@@ -602,7 +602,7 @@ export class SoundscapeBus {
 
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.18, now + 0.002);
+          g.gain.linearRampToValueAtTime(0.42, now + 0.002);
           g.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
 
           osc.connect(bp);

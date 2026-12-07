@@ -71,7 +71,7 @@ export class GenerativeMusicEngine {
     this.masterGain.gain.value = 0;
 
     this.dryGain = ctx.createGain();
-    this.dryGain.gain.value = 0.72;
+    this.dryGain.gain.value = 0.85;
 
     this.reverbNode = ctx.createConvolver();
     this.reverbNode.buffer = createReverbImpulse(ctx, 3.2, 2.5);
@@ -117,7 +117,7 @@ export class GenerativeMusicEngine {
   public update(cfg: FocusynState['generative']) {
     this.cfg = cfg;
     const now = this.ctx.currentTime;
-    const activeVol = cfg.enabled ? cfg.volume * 0.75 : 0;
+    const activeVol = cfg.enabled ? cfg.volume * 1.45 : 0;
     this.masterGain.gain.setTargetAtTime(activeVol, now, 0.08);
     // Warmth 1 = dark cozy 950Hz, 0 = bright 8000Hz
     const cutoff = 950 + Math.pow(1 - cfg.warmth, 1.5) * 7200;
@@ -184,15 +184,15 @@ export class GenerativeMusicEngine {
         const root = this.pickScaleNote(0, this.currentDegree);
         const fifth = this.pickScaleNote(0, this.currentDegree + 2);
         const ninth = this.pickScaleNote(1, this.currentDegree + 1);
-        this.triggerPadVoice(midiToFreq(root), time, padDur, voices.pad * 0.13, -0.25);
-        this.triggerPadVoice(midiToFreq(fifth), time, padDur, voices.pad * 0.1, 0.25);
+        this.triggerPadVoice(midiToFreq(root), time, padDur, voices.pad * 0.22, -0.25);
+        this.triggerPadVoice(midiToFreq(fifth), time, padDur, voices.pad * 0.17, 0.25);
         if (this.cfg.complexity > 0.3) {
-          this.triggerPadVoice(midiToFreq(ninth), time + 0.2, padDur * 0.9, voices.pad * 0.075, 0);
+          this.triggerPadVoice(midiToFreq(ninth), time + 0.2, padDur * 0.9, voices.pad * 0.13, 0);
         }
       }
       if (voices.bass > 0.02) {
         const bassMidi = this.pickScaleNote(-1, this.currentDegree);
-        this.triggerBassVoice(midiToFreq(bassMidi), time, stepDur * 14, voices.bass * 0.18);
+        this.triggerBassVoice(midiToFreq(bassMidi), time, stepDur * 14, voices.bass * 0.3);
       }
     }
 
@@ -201,13 +201,13 @@ export class GenerativeMusicEngine {
       const degOffset = Math.floor(Math.random() * 4);
       const oct = Math.random() < 0.65 ? 1 : 0;
       const freq = midiToFreq(this.pickScaleNote(oct, this.currentDegree + degOffset));
-      this.triggerPluckVoice(freq, time, 1.8 + Math.random() * 1.4, voices.pluck * 0.15);
+      this.triggerPluckVoice(freq, time, 1.8 + Math.random() * 1.4, voices.pluck * 0.28);
     }
 
     // High crystalline shimmer chimes
     if (voices.shimmer > 0.02 && this.stepCount % 2 === 0 && Math.random() < 0.1 + density * 0.28) {
       const freq = midiToFreq(this.pickScaleNote(2, this.currentDegree + Math.floor(Math.random() * 5)));
-      this.triggerShimmerVoice(freq, time, 2.8, voices.shimmer * 0.065);
+      this.triggerShimmerVoice(freq, time, 2.8, voices.shimmer * 0.14);
     }
   }
 

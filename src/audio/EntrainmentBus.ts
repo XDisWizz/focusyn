@@ -128,7 +128,7 @@ export class EntrainmentBus {
     const w = Math.max(0, Math.min(1, cfg.width));
     this.binaural.leftPan.pan.setTargetAtTime(-w, now, 0.05);
     this.binaural.rightPan.pan.setTargetAtTime(w, now, 0.05);
-    this.binaural.gain.gain.setTargetAtTime(cfg.volume * 0.24, now, 0.06);
+    this.binaural.gain.gain.setTargetAtTime(cfg.volume * 0.55, now, 0.06);
   }
 
   private getTimbreRatios(timbre: BinauralTimbre): number[] {
@@ -274,7 +274,7 @@ export class EntrainmentBus {
     this.isochronic.gateGain.gain.setTargetAtTime(center * 0.55, now, 0.04);
     this.isochronic.lfoDepth.gain.setTargetAtTime(center * 0.52, now, 0.04);
     this.isochronic.osc.frequency.setTargetAtTime(cfg.carrierHz, now, 0.04);
-    this.isochronic.outGain.gain.setTargetAtTime(cfg.volume * 0.22, now, 0.06);
+    this.isochronic.outGain.gain.setTargetAtTime(cfg.volume * 0.62, now, 0.06);
   }
 
   private disposeIsochronic(nodes: IsochronicNodes) {
@@ -333,7 +333,7 @@ export class EntrainmentBus {
     const beat = this.clampHz(cfg.beatHz + hzBias);
     this.monaural.oscA.frequency.setTargetAtTime(Math.max(40, cfg.carrierHz - beat / 2), now, 0.04);
     this.monaural.oscB.frequency.setTargetAtTime(Math.max(40, cfg.carrierHz + beat / 2), now, 0.04);
-    this.monaural.outGain.gain.setTargetAtTime(cfg.volume * 0.14, now, 0.06);
+    this.monaural.outGain.gain.setTargetAtTime(cfg.volume * 0.38, now, 0.06);
   }
 
   private updatePhaseLockAM(cfg: FocusynState['entrainment']['phaseLockAM'], hzBias: number) {
@@ -357,16 +357,17 @@ export class EntrainmentBus {
     this.amOsc.type = cfg.shape === 'softPulse' ? 'triangle' : 'sine';
     this.amOsc.frequency.setTargetAtTime(this.clampHz(cfg.rateHz + hzBias), now, 0.06);
 
-    // Offset + depth so gain swings cleanly in [1 - depth, 1] without clipping above 1
+    // Offset + depth + loudness makeup compensation so AM never causes an overall drop
     const depth = Math.max(0, Math.min(0.92, cfg.depth));
+    const makeup = 1 / Math.max(0.58, 1 - depth * 0.42);
     const applyNoise = cfg.target === 'noise' || cfg.target === 'both';
     const applyMusic = cfg.target === 'music' || cfg.target === 'both';
 
-    this.noiseAmGain.gain.setTargetAtTime(applyNoise ? 1 - depth * 0.5 : 1, now, 0.06);
-    this.amNoiseDepth.gain.setTargetAtTime(applyNoise ? depth * 0.5 : 0, now, 0.06);
+    this.noiseAmGain.gain.setTargetAtTime(applyNoise ? (1 - depth * 0.5) * makeup : 1, now, 0.06);
+    this.amNoiseDepth.gain.setTargetAtTime(applyNoise ? depth * 0.5 * makeup : 0, now, 0.06);
 
-    this.musicAmGain.gain.setTargetAtTime(applyMusic ? 1 - depth * 0.5 : 1, now, 0.06);
-    this.amMusicDepth.gain.setTargetAtTime(applyMusic ? depth * 0.5 : 0, now, 0.06);
+    this.musicAmGain.gain.setTargetAtTime(applyMusic ? (1 - depth * 0.5) * makeup : 1, now, 0.06);
+    this.amMusicDepth.gain.setTargetAtTime(applyMusic ? depth * 0.5 * makeup : 0, now, 0.06);
   }
 
   private updateBilateralPan(cfg: FocusynState['entrainment']['bilateralPan']) {

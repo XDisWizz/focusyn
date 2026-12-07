@@ -68,7 +68,7 @@ export class NoiseBus {
       }
 
       const driftMul = cfg.drift ? 1 + (driftOffsets[id] ?? 0) : 1;
-      const targetVol = Math.max(0, Math.min(1, cfg.volume * driftMul)) * 0.72;
+      const targetVol = Math.max(0, Math.min(1, cfg.volume * driftMul)) * 1.15;
       ch.gain.gain.setTargetAtTime(targetVol, now, 0.05);
       ch.panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, cfg.pan)), now, 0.05);
       ch.toneFilter.frequency.setTargetAtTime(toneToFrequency(cfg.tone, brightnessBias), now, 0.06);

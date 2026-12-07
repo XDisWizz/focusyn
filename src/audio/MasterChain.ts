@@ -43,6 +43,7 @@ export class MasterChain {
   private warmthShaper: WaveShaperNode;
   private widthSplitter: ChannelSplitterNode;
   private widthMerger: ChannelMergerNode;
+  private makeupGain: GainNode;
   private midGain: GainNode;
   private sideGain: GainNode;
   private limiter: DynamicsCompressorNode;
@@ -105,12 +106,15 @@ export class MasterChain {
     lToR.connect(this.widthMerger, 0, 1);
     (this as unknown as { widthNodes: GainNode[] }).widthNodes = [lToL, rToR, rToL, lToR];
 
+    this.makeupGain = ctx.createGain();
+    this.makeupGain.gain.value = 1.9;
+
     this.limiter = ctx.createDynamicsCompressor();
-    this.limiter.threshold.value = -3;
-    this.limiter.knee.value = 6;
-    this.limiter.ratio.value = 12;
-    this.limiter.attack.value = 0.003;
-    this.limiter.release.value = 0.14;
+    this.limiter.threshold.value = -2;
+    this.limiter.knee.value = 8;
+    this.limiter.ratio.value = 14;
+    this.limiter.attack.value = 0.002;
+    this.limiter.release.value = 0.12;
 
     this.masterGain = ctx.createGain();
     this.masterGain.gain.value = 0;
@@ -124,7 +128,8 @@ export class MasterChain {
     prev.connect(this.notchFilter);
     this.notchFilter.connect(this.warmthShaper);
     this.warmthShaper.connect(this.widthSplitter);
-    this.widthMerger.connect(this.limiter);
+    this.widthMerger.connect(this.makeupGain);
+    this.makeupGain.connect(this.limiter);
     this.limiter.connect(this.masterGain);
 
     if (withAnalyser && 'createAnalyser' in ctx) {
@@ -179,11 +184,11 @@ export class MasterChain {
     widthNodes[2].gain.setTargetAtTime(cross, now, 0.06);
     widthNodes[3].gain.setTargetAtTime(cross, now, 0.06);
 
-    // Safe limiter toggle
-    this.limiter.ratio.setTargetAtTime(state.master.safeLimiter ? 14 : 1.0, now, 0.05);
+    // Safe limiter toggle (keeps a gentle anti-clipping ceiling when off)
+    this.limiter.ratio.setTargetAtTime(state.master.safeLimiter ? 14 : 3.0, now, 0.05);
 
-    // Master output gain with smooth fade
-    const target = isPlaying && !state.master.muted ? Math.pow(state.master.volume, 1.35) : 0;
+    // Master output gain with smooth fade and fuller loudness curve
+    const target = isPlaying && !state.master.muted ? Math.pow(state.master.volume, 1.1) * 1.15 : 0;
     const tau = Math.max(0.06, state.master.fadeSeconds * 0.32);
     this.masterGain.gain.setTargetAtTime(target, now, tau);
   }
@@ -196,7 +201,7 @@ export class MasterChain {
       osc.type = 'sine';
       osc.frequency.value = freq;
       const g = this.ctx.createGain();
-      const peak = idx === 0 ? 0.14 : idx === 1 ? 0.05 : 0.02;
+      const peak = idx === 0 ? 0.26 : idx === 1 ? 0.1 : 0.04;
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(peak, now + 0.025);
       g.gain.exponentialRampToValueAtTime(0.0001, now + 2.6 - idx * 0.5);

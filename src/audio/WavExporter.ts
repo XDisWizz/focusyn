@@ -76,7 +76,7 @@ export async function renderFocusynToWav(state: FocusynState, durationSeconds: n
     const pan = offline.createStereoPanner();
     pan.pan.value = ch.pan;
     const g = offline.createGain();
-    g.gain.value = ch.volume * 0.72;
+    g.gain.value = ch.volume * 1.15;
     src.connect(lp);
     lp.connect(pan);
     pan.connect(g);
@@ -95,7 +95,7 @@ export async function renderFocusynToWav(state: FocusynState, durationSeconds: n
     bp.frequency.value = state.soundscapes.heavyRain.volume > 0 ? 1450 : 950;
     bp.Q.value = 0.55;
     const g = offline.createGain();
-    g.gain.value = rainVol * 0.7;
+    g.gain.value = rainVol * 1.35;
     src.connect(bp);
     bp.connect(g);
     g.connect(ent.ambienceBilateralPan);
@@ -115,7 +115,7 @@ export async function renderFocusynToWav(state: FocusynState, durationSeconds: n
     lp.type = 'lowpass';
     lp.frequency.value = 420;
     const g = offline.createGain();
-    g.gain.value = bedVol * 0.65;
+    g.gain.value = bedVol * 1.35;
     src.connect(lp);
     lp.connect(g);
     g.connect(ent.ambienceBilateralPan);
@@ -131,7 +131,7 @@ export async function renderFocusynToWav(state: FocusynState, durationSeconds: n
       osc.type = idx === 1 ? 'triangle' : 'sine';
       osc.frequency.value = f;
       const g = offline.createGain();
-      g.gain.value = state.generative.volume * state.generative.voices.pad * (idx === 0 ? 0.11 : 0.07);
+      g.gain.value = state.generative.volume * state.generative.voices.pad * (idx === 0 ? 0.22 : 0.14);
       osc.connect(g);
       g.connect(ent.musicBilateralPan);
       osc.start(0);
