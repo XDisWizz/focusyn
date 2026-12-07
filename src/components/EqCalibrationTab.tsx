@@ -257,7 +257,7 @@ export const EqCalibrationTab: React.FC<EqCalibrationTabProps> = ({
               </button>
             </div>
             <Fader
-              label="Notch Frequency"
+              label={t.eq.notchFreq}
               valueText={`${Math.round(state.calibration.notchHz)} Hz`}
               min={800}
               max={13500}
@@ -266,7 +266,7 @@ export const EqCalibrationTab: React.FC<EqCalibrationTabProps> = ({
               onChange={(notchHz) => onUpdateCalibration((p) => ({ ...p, notchHz }))}
             />
             <Fader
-              label="Notch Q (Narrowness)"
+              label={t.eq.notchQ}
               valueText={`Q ${state.calibration.notchQ.toFixed(1)}`}
               min={1.5}
               max={20}

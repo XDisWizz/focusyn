@@ -1,4 +1,4 @@
-import { FocusynState, NOISE_IDS, NoiseId, SOUNDSCAPE_IDS, SoundscapeId } from '../types/audio';
+import { FocusynState, NOISE_IDS, SOUNDSCAPE_IDS } from '../types/audio';
 import { getCircadianProfile } from '../utils/circadian';
 import { EntrainmentBus } from './EntrainmentBus';
 import { GenerativeMusicEngine } from './GenerativeMusicEngine';

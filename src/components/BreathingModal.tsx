@@ -23,7 +23,7 @@ export const BreathingModal: React.FC<BreathingModalProps> = ({ locale, onClose 
   const total = cycle.reduce((a, b) => a + b, 0);
   const pos = elapsed % total;
 
-  let phaseLabel = t.breathing.inhale;
+  let phaseLabel: string = t.breathing.inhale;
   let phaseRem = 4;
   let scale = 1;
 

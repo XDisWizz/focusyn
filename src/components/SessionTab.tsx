@@ -55,14 +55,16 @@ export const SessionTab: React.FC<SessionTabProps> = ({
   // SVG frequency ramp chart coordinates
   const svgW = 720;
   const svgH = 135;
+  const padLeft = 44;
+  const plotW = svgW - padLeft - 10;
   const maxHz = 45;
   let accMin = 0;
   const points: string[] = [];
-  let playheadX = 0;
+  let playheadX = padLeft;
 
   segments.forEach((seg, idx) => {
-    const x1 = (accMin / totalMin) * svgW;
-    const x2 = ((accMin + seg.durationMin) / totalMin) * svgW;
+    const x1 = padLeft + (accMin / totalMin) * plotW;
+    const x2 = padLeft + ((accMin + seg.durationMin) / totalMin) * plotW;
     const y1 = svgH - 14 - (Math.min(maxHz, seg.startHz) / maxHz) * (svgH - 28);
     const y2 = svgH - 14 - (Math.min(maxHz, seg.endHz) / maxHz) * (svgH - 28);
     points.push(`${x1.toFixed(1)},${y1.toFixed(1)}`);
@@ -249,8 +251,8 @@ export const SessionTab: React.FC<SessionTabProps> = ({
               const y = svgH - 14 - (hz / maxHz) * (svgH - 28);
               return (
                 <g key={hz}>
-                  <line x1={0} y1={y} x2={svgW} y2={y} stroke="var(--border)" strokeDasharray="3 4" />
-                  <text x={6} y={y - 3} fill="var(--text-muted)" fontSize="10" fontFamily="JetBrains Mono">
+                  <line x1={padLeft} y1={y} x2={svgW - 8} y2={y} stroke="var(--border)" strokeDasharray="3 4" />
+                  <text x={4} y={y + 3} fill="var(--text-muted)" fontSize="10" fontFamily="JetBrains Mono">
                     {hz} Hz
                   </text>
                 </g>

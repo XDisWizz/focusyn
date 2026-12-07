@@ -721,15 +721,18 @@ textarea {
 }
 
 .eq-slider-box {
+  width: 34px;
   height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: visible;
 }
 
 .eq-vertical {
   width: 132px;
+  flex-shrink: 0;
   transform: rotate(-90deg);
 }
 

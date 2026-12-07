@@ -297,6 +297,6 @@ export function createDefaultState(): FocusynState {
   };
 }
 
-export function cloneState(state: FocusynState): FocusynState {
-  return JSON.parse(JSON.stringify(state)) as FocusynState;
+export function cloneState<T>(state: T): T {
+  return JSON.parse(JSON.stringify(state)) as T;
 }

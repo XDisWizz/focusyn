@@ -39,7 +39,7 @@ export const GenerativeTab: React.FC<GenerativeTabProps> = ({ state, locale, onU
             className={`pill-choice ${g.enabled ? 'selected' : ''}`}
             onClick={() => onUpdateGenerative((p) => ({ ...p, enabled: !p.enabled }))}
           >
-            {g.enabled ? 'ACTIVE' : 'OFF'}
+            {g.enabled ? t.gen.activeBadge : t.gen.offBadge}
           </button>
         </div>
 
@@ -122,7 +122,7 @@ export const GenerativeTab: React.FC<GenerativeTabProps> = ({ state, locale, onU
       {/* 4 Polyphonic Voices + Acoustic Space */}
       <div className="module-grid-2">
         <div className="module-card">
-          <div className="card-title">Voices</div>
+          <div className="card-title">{t.gen.voicesTitle}</div>
           <Fader
             label={t.gen.voices.pad}
             valueText={`${Math.round(g.voices.pad * 100)}%`}
@@ -170,7 +170,7 @@ export const GenerativeTab: React.FC<GenerativeTabProps> = ({ state, locale, onU
         </div>
 
         <div className="module-card">
-          <div className="card-title">Space & Tone</div>
+          <div className="card-title">{t.gen.spaceTitle}</div>
           <Fader
             label={t.gen.warmth}
             valueText={`${Math.round(g.warmth * 100)}%`}

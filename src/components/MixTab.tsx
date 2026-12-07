@@ -82,7 +82,7 @@ export const MixTab: React.FC<MixTabProps> = ({
               </div>
 
               <Fader
-                label={isActive ? 'Level' : 'Off'}
+                label={locale === 'cs' ? (isActive ? 'Úroveň' : 'Vypnuto') : isActive ? 'Level' : 'Off'}
                 valueText={`${Math.round(cfg.volume * 100)}%`}
                 min={0}
                 max={1}
@@ -161,7 +161,7 @@ export const MixTab: React.FC<MixTabProps> = ({
                     </div>
 
                     <Fader
-                      label={isActive ? 'Level' : 'Off'}
+                      label={locale === 'cs' ? (isActive ? 'Úroveň' : 'Vypnuto') : isActive ? 'Level' : 'Off'}
                       valueText={`${Math.round(cfg.volume * 100)}%`}
                       min={0}
                       max={1}

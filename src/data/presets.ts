@@ -1,5 +1,4 @@
 import {
-  cloneState,
   createDefaultLayer,
   createDefaultState,
   FocusynState,
